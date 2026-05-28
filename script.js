@@ -28,6 +28,10 @@ let previewUrls = [];
 // Section 2: File input handling (drag & drop + button)
 // ============================================================
 
+// ドロップエリア外へのドロップでページ遷移するのを防止
+document.addEventListener("dragover", (e) => e.preventDefault());
+document.addEventListener("drop", (e) => e.preventDefault());
+
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/gif", "image/bmp"];
 
 function isValidImage(file) {
