@@ -267,13 +267,6 @@ async function convertAll() {
   const maxWidth = resizeWidth.value ? parseInt(resizeWidth.value, 10) : null;
 
   convertButton.disabled = true;
-
-  resultsList.querySelectorAll(".result-card__download").forEach((button) => {
-    URL.revokeObjectURL(button.dataset.url);
-  });
-
-  resultsList.innerHTML = "";
-  results.hidden = true;
   progress.hidden = false;
 
   try {
