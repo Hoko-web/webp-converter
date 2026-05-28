@@ -47,8 +47,9 @@ webp-converter/
 ├── index.html      … メインページ
 ├── style.css       … スタイルシート（モダン SaaS 風 UI）
 ├── script.js       … 変換ロジック・UI 制御
-├── favicon.svg     … ブラウザタブ用アイコン
-├── ogp.png         … SNS シェア用 OGP 画像
+├── assets/
+│   ├── favicon.svg … ブラウザタブ用アイコン
+│   └── ogp.png     … SNS シェア用 OGP 画像
 ├── docs/
 │   └── screenshot.png
 ├── LICENSE
