@@ -13,9 +13,10 @@
       <p class="header__subtitle">画像をWebPに変換してサイトを高速化</p>
     </header>
 
+    <main>
     <div class="drop-area" id="dropArea">
       <div class="drop-area__content">
-        <svg class="drop-area__icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="drop-area__icon" aria-hidden="true" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
           <polyline points="17 8 12 3 7 8"/>
           <line x1="12" y1="3" x2="12" y2="15"/>
@@ -41,7 +42,7 @@
       </div>
     </div>
 
-    <button class="convert-button" id="convertButton" disabled>変換する</button>
+    <button class="convert-button" id="convertButton" type="button" disabled>変換する</button>
 
     <div class="progress" id="progress" hidden>
       <div class="progress__bar" id="progressBar"></div>
@@ -51,8 +52,9 @@
     <div class="results" id="results" hidden>
       <h2 class="results__title">変換結果</h2>
       <div class="results__list" id="resultsList"></div>
-      <button class="download-all-button" id="downloadAllButton">すべてダウンロード</button>
+      <button class="download-all-button" id="downloadAllButton" type="button">すべてダウンロード</button>
     </div>
+    </main>
   </div>
 
   <script src="script.js"></script>
