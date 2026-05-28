@@ -66,12 +66,12 @@ function showPreview(files) {
 function handleFiles(files) {
   const valid = Array.from(files).filter(isValidImage);
   if (valid.length === 0) return;
-  selectedFiles = valid;
+  selectedFiles = selectedFiles.concat(valid);
   convertButton.disabled = false;
   dropArea.querySelector(".drop-area__text").textContent =
-    `${valid.length}枚の画像を選択中`;
+    `${selectedFiles.length}枚の画像を選択中`;
   dropArea.classList.add("has-files");
-  showPreview(valid);
+  showPreview(selectedFiles);
 }
 
 ["dragenter", "dragover"].forEach((event) => {
