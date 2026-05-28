@@ -45,10 +45,18 @@ function showPreview(files) {
 
     const item = document.createElement("div");
     item.className = "preview__item";
-    item.innerHTML = `
-      <img class="preview__img" src="${url}" alt="${file.name}">
-      <span class="preview__name">${file.name}</span>
-    `;
+
+    const img = document.createElement("img");
+    img.className = "preview__img";
+    img.src = url;
+    img.alt = file.name;
+
+    const span = document.createElement("span");
+    span.className = "preview__name";
+    span.textContent = file.name;
+
+    item.appendChild(img);
+    item.appendChild(span);
     previewList.appendChild(item);
   });
 
@@ -120,7 +128,7 @@ function loadImage(file) {
 }
 
 function convertToWebP(img, quality, maxWidth) {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     let width = img.naturalWidth;
     let height = img.naturalHeight;
 
@@ -137,7 +145,10 @@ function convertToWebP(img, quality, maxWidth) {
     ctx.drawImage(img, 0, 0, width, height);
 
     canvas.toBlob(
-      (blob) => resolve(blob),
+      (blob) => {
+        if (!blob) return reject(new Error("WebP変換に失敗しました"));
+        resolve(blob);
+      },
       "image/webp",
       quality / 100
     );
@@ -167,19 +178,41 @@ function appendResultCard(result) {
 
   const card = document.createElement("div");
   card.className = "result-card";
-  card.innerHTML = `
-    <img class="result-card__thumb" src="${result.thumbUrl}" alt="${result.name}">
-    <div class="result-card__info">
-      <div class="result-card__name">${result.name}</div>
-      <div class="result-card__size">${formatSize(result.originalSize)} → ${formatSize(result.convertedSize)}</div>
-      <div class="result-card__reduction ${isIncrease ? "is-increase" : ""}">
-        ${isIncrease ? "+" : "-"}${Math.abs(reduction)}% ${isIncrease ? "増加" : "削減"}
-      </div>
-    </div>
-    <button class="result-card__download" type="button" data-url="${result.url}" data-name="${result.name}">
-      ダウンロード
-    </button>
-  `;
+
+  const thumb = document.createElement("img");
+  thumb.className = "result-card__thumb";
+  thumb.src = result.thumbUrl;
+  thumb.alt = result.name;
+
+  const info = document.createElement("div");
+  info.className = "result-card__info";
+
+  const name = document.createElement("div");
+  name.className = "result-card__name";
+  name.textContent = result.name;
+
+  const size = document.createElement("div");
+  size.className = "result-card__size";
+  size.textContent = `${formatSize(result.originalSize)} → ${formatSize(result.convertedSize)}`;
+
+  const reductionEl = document.createElement("div");
+  reductionEl.className = `result-card__reduction${isIncrease ? " is-increase" : ""}`;
+  reductionEl.textContent = `${isIncrease ? "+" : "-"}${Math.abs(reduction)}% ${isIncrease ? "増加" : "削減"}`;
+
+  info.appendChild(name);
+  info.appendChild(size);
+  info.appendChild(reductionEl);
+
+  const dl = document.createElement("button");
+  dl.className = "result-card__download";
+  dl.type = "button";
+  dl.dataset.url = result.url;
+  dl.dataset.name = result.name;
+  dl.textContent = "ダウンロード";
+
+  card.appendChild(thumb);
+  card.appendChild(info);
+  card.appendChild(dl);
   resultsList.appendChild(card);
 }
 
@@ -193,7 +226,6 @@ async function convertAll() {
 
   convertButton.disabled = true;
 
-  // Clean up previous results
   resultsList.querySelectorAll(".result-card__download").forEach((button) => {
     URL.revokeObjectURL(button.dataset.url);
   });
@@ -202,31 +234,35 @@ async function convertAll() {
   results.hidden = true;
   progress.hidden = false;
 
-  for (let i = 0; i < selectedFiles.length; i++) {
-    const file = selectedFiles[i];
-    progressBar.style.setProperty(
-      "--progress",
-      `${((i + 1) / selectedFiles.length) * 100}%`
-    );
-    progressText.textContent = `変換中... ${i + 1} / ${selectedFiles.length}`;
+  try {
+    for (let i = 0; i < selectedFiles.length; i++) {
+      const file = selectedFiles[i];
+      progressBar.style.setProperty(
+        "--progress",
+        `${((i + 1) / selectedFiles.length) * 100}%`
+      );
+      progressText.textContent = `変換中... ${i + 1} / ${selectedFiles.length}`;
 
-    const img = await loadImage(file);
-    const blob = await convertToWebP(img, quality, maxWidth);
-    const webpName = file.name.replace(/\.[^.]+$/, ".webp");
-    const url = URL.createObjectURL(blob);
+      const img = await loadImage(file);
+      const blob = await convertToWebP(img, quality, maxWidth);
+      const webpName = file.name.replace(/\.[^.]+$/, ".webp");
+      const url = URL.createObjectURL(blob);
 
-    appendResultCard({
-      name: webpName,
-      originalSize: file.size,
-      convertedSize: blob.size,
-      url,
-      thumbUrl: url,
-    });
+      appendResultCard({
+        name: webpName,
+        originalSize: file.size,
+        convertedSize: blob.size,
+        url,
+        thumbUrl: url,
+      });
+    }
+  } catch (err) {
+    progressText.textContent = "変換に失敗した画像があります";
+  } finally {
+    progress.hidden = true;
+    results.hidden = false;
+    convertButton.disabled = false;
   }
-
-  progress.hidden = true;
-  results.hidden = false;
-  convertButton.disabled = false;
 }
 
 convertButton.addEventListener("click", convertAll);
