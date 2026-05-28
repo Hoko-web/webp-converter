@@ -29,16 +29,23 @@
       </div>
     </div>
 
+    <div class="preview" id="preview" hidden>
+      <p class="preview__title">選択中の画像</p>
+      <div class="preview__list" id="previewList"></div>
+    </div>
+
     <div class="settings" id="settings">
       <div class="settings__group">
         <label class="settings__label" for="qualityRange">
           画質: <span id="qualityValue">80</span>
         </label>
         <input type="range" id="qualityRange" class="settings__slider" min="1" max="100" value="80">
+        <p class="settings__help">数値が高いほど高画質（ファイルサイズ大）。通常は70〜85が最適</p>
       </div>
       <div class="settings__group">
         <label class="settings__label" for="resizeWidth">リサイズ幅 (px)</label>
         <input type="number" id="resizeWidth" class="settings__input" placeholder="空欄=リサイズなし" min="1">
+        <p class="settings__help">画像の横幅を指定値に縮小。高さは自動で比率維持。例: 1200</p>
       </div>
     </div>
 

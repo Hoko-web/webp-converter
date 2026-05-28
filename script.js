@@ -18,7 +18,11 @@ const results = $("#results");
 const resultsList = $("#resultsList");
 const downloadAllButton = $("#downloadAllButton");
 
+const preview = $("#preview");
+const previewList = $("#previewList");
+
 let selectedFiles = [];
+let previewUrls = [];
 
 // ============================================================
 // Section 2: File input handling (drag & drop + button)
@@ -30,6 +34,27 @@ function isValidImage(file) {
   return ALLOWED_TYPES.includes(file.type);
 }
 
+function showPreview(files) {
+  previewUrls.forEach((url) => URL.revokeObjectURL(url));
+  previewUrls = [];
+  previewList.innerHTML = "";
+
+  files.forEach((file) => {
+    const url = URL.createObjectURL(file);
+    previewUrls.push(url);
+
+    const item = document.createElement("div");
+    item.className = "preview__item";
+    item.innerHTML = `
+      <img class="preview__img" src="${url}" alt="${file.name}">
+      <span class="preview__name">${file.name}</span>
+    `;
+    previewList.appendChild(item);
+  });
+
+  preview.hidden = false;
+}
+
 function handleFiles(files) {
   const valid = Array.from(files).filter(isValidImage);
   if (valid.length === 0) return;
@@ -38,6 +63,7 @@ function handleFiles(files) {
   dropArea.querySelector(".drop-area__text").textContent =
     `${valid.length}枚の画像を選択中`;
   dropArea.classList.add("has-files");
+  showPreview(valid);
 }
 
 ["dragenter", "dragover"].forEach((event) => {
