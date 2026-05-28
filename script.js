@@ -43,7 +43,7 @@ function showPreview(files) {
   previewUrls = [];
   previewList.innerHTML = "";
 
-  files.forEach((file) => {
+  files.forEach((file, index) => {
     const url = URL.createObjectURL(file);
     previewUrls.push(url);
 
@@ -59,12 +59,43 @@ function showPreview(files) {
     span.className = "preview__name";
     span.textContent = file.name;
 
+    const remove = document.createElement("button");
+    remove.className = "preview__remove";
+    remove.type = "button";
+    remove.textContent = "✕";
+    remove.setAttribute("aria-label", `${file.name} を取り消す`);
+    remove.addEventListener("click", (e) => {
+      e.stopPropagation();
+      removeSelectedFile(index);
+    });
+
     item.appendChild(img);
     item.appendChild(span);
+    item.appendChild(remove);
     previewList.appendChild(item);
   });
 
   preview.hidden = false;
+}
+
+function removeSelectedFile(index) {
+  selectedFiles.splice(index, 1);
+
+  if (selectedFiles.length === 0) {
+    previewUrls.forEach((url) => URL.revokeObjectURL(url));
+    previewUrls = [];
+    previewList.innerHTML = "";
+    preview.hidden = true;
+    convertButton.disabled = true;
+    dropArea.querySelector(".drop-area__text").textContent =
+      "ここに画像をドラッグ&ドロップ";
+    dropArea.classList.remove("has-files");
+    return;
+  }
+
+  dropArea.querySelector(".drop-area__text").textContent =
+    `${selectedFiles.length}枚の画像を選択中`;
+  showPreview(selectedFiles);
 }
 
 function handleFiles(files) {
@@ -214,9 +245,16 @@ function appendResultCard(result) {
   dl.dataset.name = result.name;
   dl.textContent = "ダウンロード";
 
+  const remove = document.createElement("button");
+  remove.className = "result-card__remove";
+  remove.type = "button";
+  remove.textContent = "✕";
+  remove.setAttribute("aria-label", `${result.name} を削除`);
+
   card.appendChild(thumb);
   card.appendChild(info);
   card.appendChild(dl);
+  card.appendChild(remove);
   resultsList.appendChild(card);
 }
 
@@ -283,9 +321,23 @@ function downloadFile(url, name) {
 }
 
 resultsList.addEventListener("click", (e) => {
-  const button = e.target.closest(".result-card__download");
-  if (!button) return;
-  downloadFile(button.dataset.url, button.dataset.name);
+  const dlButton = e.target.closest(".result-card__download");
+  if (dlButton) {
+    downloadFile(dlButton.dataset.url, dlButton.dataset.name);
+    return;
+  }
+
+  const rmButton = e.target.closest(".result-card__remove");
+  if (rmButton) {
+    const card = rmButton.closest(".result-card");
+    const dlBtn = card.querySelector(".result-card__download");
+    if (dlBtn) URL.revokeObjectURL(dlBtn.dataset.url);
+    card.remove();
+
+    if (resultsList.children.length === 0) {
+      results.hidden = true;
+    }
+  }
 });
 
 downloadAllButton.addEventListener("click", () => {
